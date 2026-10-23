@@ -1,0 +1,20 @@
+---
+- name: Install Red Hat IT Root CA certificate where needed
+  when:
+    - inventory_hostname.startswith('rhel-') or
+      inventory_hostname.startswith('vapor-')
+  block:
+    # This task expects the RH IT Root CA certificate to be at the correct place.
+    # The weekly update pipeline makes sure of it.
+    - name: Copy RH IT Root CA certificate to nodes
+      ansible.builtin.copy:
+        src: "{{ lookup('env', 'JENKINS_HOME', default='/var/lib/jenkins') }}/rhcerts/Current-IT-Root-CAs.pem"
+        dest: /etc/pki/ca-trust/source/anchors/RH-IT-Root-CA.crt
+        mode: '0644'
+      register: rh_ca_cert
+
+    # Move to a handler?
+    - name: Update CA trust store
+      when: rh_ca_cert.changed
+      ansible.builtin.command: update-ca-trust
+      changed_when: false

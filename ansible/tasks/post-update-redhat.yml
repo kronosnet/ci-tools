@@ -1,0 +1,13 @@
+---
+# https://github.com/kronosnet/ci-tools/blob/9b27d2a6a8c29ba4186a5ee6df57c67526919828/pipelines/libs/global/vars/updateOSNode.groovy#L86-L92
+- name: Rebuild Anvil bare-metal VMs after update
+  when: inventory_hostname.startswith('anvil-ci-bm-phy')
+  block:
+    - name: Destroy existing Anvil bare-metal VMs
+      ansible.builtin.command: "{{ ansible_env.HOME }}/ci-tools/ci-wrap ci-destroy-anvil-bm-vm"
+      changed_when: false
+      failed_when: false
+
+    - name: Setup Anvil bare-metal
+      ansible.builtin.command: "{{ ansible_env.HOME }}/ci-tools/ci-wrap ci-setup-anvil-bm"
+      changed_when: false

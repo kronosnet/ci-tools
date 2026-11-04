@@ -18,8 +18,10 @@
     - name: Include distro-specific update tasks
       ansible.builtin.include_tasks: "tasks/update-{{ ansible_os_family | lower }}.yml"
 
+    # The reboot_after_update variable is set per-host by updateOSNode according to the
+    # host's labels set in Jenkins. It defaults to true when absent.
     - name: Reboot system after updates
-      when: not inventory_hostname.startswith('anvil-')
+      when: (reboot_after_update | default(true)) is true
       ansible.builtin.reboot:
         reboot_timeout: 900
         post_reboot_delay: 120

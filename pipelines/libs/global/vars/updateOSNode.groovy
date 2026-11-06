@@ -62,7 +62,7 @@ def update_node(String agentName, Map info, String realNode)
 		     cd $HOME/ci-tools/bsd-update
 		     ${exports} ./run-update -d
 		    """
-		} else if (info['packager'] in ['apk', 'apt', 'openindiana']) {
+		} else if (info['packager'] in ['apk', 'apt', 'openindiana', 'yum']) {
 			localinfo = getNodeProperties(realNode)
 			exports = getShellVariables(localinfo)
 			def cithome = setupCITHOME()
@@ -83,13 +83,6 @@ def update_node(String agentName, Map info, String realNode)
 		    """
 		}
 
-		// special case anvil bm nodes and save a whole pipeline to be plugged around
-		if (agentName.startsWith('anvil-ci-bm-phy')) {
-		    sh """
-		     ${exports} $HOME/ci-tools/ci-wrap ci-destroy-anvil-bm-vm || true
-		     ${exports} $HOME/ci-tools/ci-wrap ci-setup-anvil-bm
-		    """
-		}
 	    })
 	}
 	// Catch any exceptions and record them

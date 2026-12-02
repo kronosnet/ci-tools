@@ -68,7 +68,12 @@ def update_node(String agentName, Map info, String realNode)
 			def cithome = setupCITHOME()
 
 			// Generate dynamic inventory
-			def inventoryContent ="[${info['packager']}]\n${realNode}\n"
+			def norebootNodes = getLabelledNodes('noreboot')
+			def inventoryLine = realNode
+			if (realNode in norebootNodes) {
+				inventoryLine += " reboot_after_update=false"
+			}
+			def inventoryContent = "[${info['packager']}]\n${inventoryLine}\n"
 			def inventoryPath = "${env.WORKSPACE}/ansible-inventory-${info['packager']}-${env.BUILD_ID}.ini"
 			writeFile file: inventoryPath, text: inventoryContent
 

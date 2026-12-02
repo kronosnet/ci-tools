@@ -156,7 +156,7 @@ pipeline {
 			sh '''
 			    cd $BUILDDIR/kernel-ark
 			    # find the last kernel-* tag on branch ci_test_config
-			    base=$(git desc --match='kernel-*' --abbrev=0 ci_test_config)
+			    base=$(git describe --match='kernel-*' --abbrev=0 ci_test_config)
 			    git cherry-pick $base..kernel-ark-config/ci_test_config
 			'''
 		    }

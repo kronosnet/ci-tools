@@ -1,0 +1,63 @@
+// Jenkinsfile for the kronosnet project
+
+@Library(['GlobalLib', 'GithubLib', 'ProjectLib']) _
+
+// Who we are
+def project = 'kronosnet'
+def info = [:]
+
+// Pipeline code starts here
+pipeline {
+    // Start on the main Jenkins node. Build jobs are distributed inside 'parallel' below
+    agent { label 'built-in' }
+
+    // Things that external jobs might want to influence
+    parameters {
+	string(name: 'bootstrap',   defaultValue: '0', description: 'Bootstrap the RPM repos')
+	string(name: 'fullrebuild', defaultValue: '0', description: 'This is a full rebuild - do not publish RPM and do NOT update build code on the nodes')
+    }
+
+    stages {
+	// First check we are allowed to run, then set some params for that run
+	stage('Setup build env') {
+	    steps {
+		script {
+		    getBuildInfo(project, info)
+		}
+	    }
+	}
+
+        // This is the main stage - building and testing
+	stage('Main stage') {
+	    when {
+		// getAuthCheck (in getBuildInfo) will usually abort the job if permission is denied,
+		// but this is an extra check.
+		expression { info['authcheck'] == true && info['is_draft'] == false }
+	    }
+
+	    // All of the stages that actually do stuff
+	    steps {
+		script {
+		    cleanWs(disableDeferredWipeout: true, deleteDirs: true)
+
+            RWLock(info, 'lock_abort_test', 'WRITE', 'postStage', {
+                echo "Got the lock, sleeping for 900 sec"
+                sh "sleep 900"
+                echo "Woke up, leaving lock"
+		    })
+
+		}
+	    }
+	}
+
+        // Build the RPM/Coverity repos etc. If the job failed, this is what tells Jenkins
+
+    }
+
+    // Finish up and send emails
+    post {
+	always {
+	    projectFinishUp(info)
+	}
+    }
+}

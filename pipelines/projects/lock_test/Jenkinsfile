@@ -1,9 +1,9 @@
 // Jenkinsfile for the kronosnet project
 
-@Library(['GlobalLib', 'GithubLib']) _
+@Library(['GlobalLib', 'GithubLib', 'ProjectLib']) _
 
 // Who we are
-def project = 'kronosnet'
+def project = 'lock-test'
 def info = [:]
 
 // Pipeline code starts here

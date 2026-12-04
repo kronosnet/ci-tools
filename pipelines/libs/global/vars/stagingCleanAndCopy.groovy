@@ -143,6 +143,8 @@ def call(Map info)
 	def project = env.JOB_NAME.split('/')[0]
 	RWLock(info, "log_archive", "WRITE", "projectFinishUp",
 	       {
+        sh("echo \"very long task\"")
+        sh("sleep 600")
 		// Copy the jobs from this job
 		def (job_staging_dir, job_jenkins_dir, recurse) = copy_our_logs(info, staging_dir)
 

@@ -8,7 +8,7 @@
 def call(Map info)
 {
     // Only do this for PR runs. We need to keep all merge builds etc
-
+	if (env.JOB_NAME.contains("PR-")) {
 	// IndexOf() or parseInt() can throw exceptions, if that happens
 	// we just ignore this bit and carry on without doing anything
 	try {
@@ -40,5 +40,6 @@ def call(Map info)
 	    }
 	} catch (err) {
 	    println("Error caught in killDuplicateJobs() "+ err);
+	}
 	}
 }

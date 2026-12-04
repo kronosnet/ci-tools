@@ -144,14 +144,14 @@ def call(Map info)
 	RWLock(info, "log_archive", "WRITE", "projectFinishUp",
 	       {
         sh("echo \"very long task\"")
-        sh ```#!/bin/bash
+        sh """#!/bin/bash
         trap '' INT TERM
 
         echo "Simulation slow task that cant be killed quickly gracefully"
 
         sleep 200
 
-        ```
+        """
 		// Copy the jobs from this job
 		def (job_staging_dir, job_jenkins_dir, recurse) = copy_our_logs(info, staging_dir)
 

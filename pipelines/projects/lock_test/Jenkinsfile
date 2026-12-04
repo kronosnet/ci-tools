@@ -9,7 +9,7 @@ def info = [:]
 // Pipeline code starts here
 pipeline {
     // Start on the main Jenkins node. Build jobs are distributed inside 'parallel' below
-    agent { label 'built-in' }
+    agent none
 
     // Things that external jobs might want to influence
     parameters {
@@ -29,6 +29,7 @@ pipeline {
 
         // This is the main stage - building and testing
 	stage('Main stage') {
+		agent {label 'built-in'}
 	    when {
 		// getAuthCheck (in getBuildInfo) will usually abort the job if permission is denied,
 		// but this is an extra check.

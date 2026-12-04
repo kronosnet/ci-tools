@@ -7,7 +7,7 @@ def get_all_jobs_for_project(String project)
 {
     def jobdirs = []
     Jenkins.instance.getAllItems(Job).each {
-	jobBuilds = it.getBuilds().each {
+	def jobBuilds = it.getBuilds().each {  // Add 'def' to keep variable local
 	    def paths = it.getUrl().split('/')
 	    if (paths[1] == project) {
 		jobdirs += "/${it.getUrl()}" // Add slash so it looks like a dirname

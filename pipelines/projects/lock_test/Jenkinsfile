@@ -20,6 +20,7 @@ pipeline {
     stages {
 	// First check we are allowed to run, then set some params for that run
 	stage('Setup build env') {
+		agent {label 'built-in'}
 	    steps {
 		script {
 		    getBuildInfo(project, info)

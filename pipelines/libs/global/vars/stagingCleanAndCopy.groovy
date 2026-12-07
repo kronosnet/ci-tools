@@ -141,31 +141,14 @@ def call(Map info)
 
 	// 'project' needs to be the actual top-level project name, not what's in info['project']
 	def project = env.JOB_NAME.split('/')[0]
-	RWLock(info, "log_archive", "WRITE", "projectFinishUp",
-	       {
-        sh("echo \"testing shell lock\"")
+
+    sh("echo \"testing shell lock\"")
 
         sh '''
             exec 9> "$JENKINS_HOME/locks/test.lock"
             flock -x 9                       # blocks/-w for timeout; or your repo's python flock wrapper
-            ci-rpm-repos "$project" "$repopath" "$version"
+            sleep 900
             # fd 9 closes when this shell exits -> lock released, no matter how the shell dies
         '''
-		// Copy the jobs from this job
-		def (job_staging_dir, job_jenkins_dir, recurse) = copy_our_logs(info, staging_dir)
-
-		// Remove empty dirs
-		clean_dirs(project, staging_dir)
-
-		// Remove job & build logs that have been removed from jenkins
-		def jenkins_jobs = get_all_jobs_for_project(project)
-		if (recurse) {
-		    recurse_branches(staging_dir, job_staging_dir, jenkins_jobs)
-		} else
-		    remove_old_job_logs(staging_dir, job_staging_dir, jenkins_jobs)
-
-		// Copy to ci.kronosnet.org
-		rsync_to_external(staging_dir)
-	    })
     }
 }

@@ -9,6 +9,8 @@
 # 5. Loop through and destroy only the excess oldest environments
 # 6. Clean old snapshots from the current active BE (keep the 5 most recent for rollback safety)
 
+export PATH="/usr/gnu/bin:$PATH"  # Prefer GNU tools over Solaris built-ins
+
 if [ "$(id -u)" -ne 0 ]; then
     echo "This script must be run with root privileges (or via pfexec)."
     exit 1

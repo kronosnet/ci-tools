@@ -131,11 +131,11 @@ def call()
 				     'deployopts':  '',
 				     'testopts': '',
 				     'setup_fn': {}],
-			   'rhel9': ['createopts': '--image rhel-9.8.0.x86_64',
+			   'rhel9': ['createopts': '--image rhel-9.9.0.x86_64',
 				     'deployopts':  '',
 				     'testopts': '',
 				     'setup_fn': {}],
-			   'rhel10': ['createopts': '--image rhel-10.2.x86_64',
+			   'rhel10': ['createopts': '--image rhel-10.3.x86_64',
 				      'deployopts':  '',
 				      'testopts': '',
 				      'setup_fn': {}]]

@@ -143,13 +143,14 @@ def call(Map info)
 	def project = env.JOB_NAME.split('/')[0]
 	RWLock(info, "log_archive", "WRITE", "projectFinishUp",
 	       {
-        sh("echo \"very long task\"")
+        sh("echo \"testing shell lock\"")
 
-        sh """#!/bin/bash
-            trap '' INT TERM
-            echo "Hung process"
-            sleep 900
-        """
+        sh '''
+            exec 9> "$JENKINS_HOME/locks/test.lock"
+            flock -x 9                       # blocks/-w for timeout; or your repo's python flock wrapper
+            ci-rpm-repos "$project" "$repopath" "$version"
+            # fd 9 closes when this shell exits -> lock released, no matter how the shell dies
+        '''
 		// Copy the jobs from this job
 		def (job_staging_dir, job_jenkins_dir, recurse) = copy_our_logs(info, staging_dir)
 

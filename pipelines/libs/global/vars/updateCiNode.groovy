@@ -46,6 +46,8 @@ def call(String agentName, Map info)
 		if (agentName == 'built-in') {
 		    sh '''
                          cp $HOME/ci-tools/init.groovy $HOME
+                         mkdir -p $HOME/rhcerts
+                         curl -sk -o $HOME/rhcerts/Current-IT-Root-CAs.pem https://certs.corp.redhat.com/certs/Current-IT-Root-CAs.pem || true
                          cd $HOME/ci-tools/ansible/
                          ansible-galaxy collection install -r requirements.yml
                        '''

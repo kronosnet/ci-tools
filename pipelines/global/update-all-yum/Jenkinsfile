@@ -15,7 +15,7 @@ def buildFullRunMap(Map info)
 	def node = n
 	collectBuildEnv[node] = {
 	    // Once transition is done, we can stop passing 'built-in' completely here
-	    updateOSNode('built-in', node, info)
+	    updateOSNode('built-in', info, node)
 	}
     }
 

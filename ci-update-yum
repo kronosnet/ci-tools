@@ -60,6 +60,7 @@ optional_pkg libcgroup-devel
 optional_pkg libservicelog-devel
 optional_pkg python3-google-api-client
 optional_pkg inkscape
+optional_pkg overpass-fonts
 
 case "${NODE_NAME}" in
  centos*|rhel*|anvil-ci-centos*|anvil-ci-rhel*|anvil-ci-alma*|vapor*)
@@ -168,7 +169,6 @@ required_pkg nss-devel
 required_pkg nss-tools
 required_pkg openssl-devel
 required_pkg openwsman-python3
-required_pkg overpass-fonts
 required_pkg pam-devel
 required_pkg perl
 required_pkg python3-cryptography

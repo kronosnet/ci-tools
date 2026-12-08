@@ -38,7 +38,7 @@ case "${NODE_NAME}" in
 esac
 
 case "${NODE_NAME}" in
- anvil-*|centos-10-*|rhel-10*)
+ anvil-*)
   EXTRAOPTS="--nobest"
  ;;
  rhel-9*|vapor*)
@@ -59,6 +59,7 @@ yum -y $EXTRAOPTS update $POSTOPTS
 optional_pkg libcgroup-devel
 optional_pkg libservicelog-devel
 optional_pkg python3-google-api-client
+optional_pkg inkscape
 
 case "${NODE_NAME}" in
  centos*|rhel*|anvil-ci-centos*|anvil-ci-rhel*|anvil-ci-alma*|vapor*)
@@ -137,7 +138,6 @@ required_pkg glib2-devel
 required_pkg gnutls-devel
 required_pkg groff
 required_pkg help2man
-required_pkg inkscape
 required_pkg jq
 required_pkg libaio-devel
 required_pkg libblkid-devel

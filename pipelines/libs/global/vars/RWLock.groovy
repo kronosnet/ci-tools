@@ -52,8 +52,8 @@ def do_unlock_one(Map info, String lockname_info)
 
 	println("Accessing lockstate")
 
+	def run = currentBuild.rawBuild
 	def lockState = run.getAction(LockStateAction)
-
 	lockState.removeLock(lockname_info)
 
     println("RWLock: on ${info[lockname_info]['name']} in stage ${info[lockname_info]['stage']}, fd ${info[lockname_info]['fd']} released")

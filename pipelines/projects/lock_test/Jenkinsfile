@@ -42,7 +42,7 @@ pipeline {
 		script {
 		    cleanWs(disableDeferredWipeout: true, deleteDirs: true)
 
-            RWLock(info, 'lock_abort_test', 'WRITE', 'postStage', {
+            RWLock(info, 'lock_abort_test', 'WRITE', 'mainStage', {
                 echo "Got the lock, sleeping for 10 sec"
                 sh "sleep 10"
                 echo "Woke up, leaving lock"

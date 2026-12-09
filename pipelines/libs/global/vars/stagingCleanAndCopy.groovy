@@ -144,11 +144,10 @@ def call(Map info)
 
     sh("echo \"testing shell lock\"")
 
-        sh '''
-            exec 9> "$JENKINS_HOME/locks/test.lock"
-            flock -x 9                       # blocks/-w for timeout; or your repo's python flock wrapper
-            sleep 900
-            # fd 9 closes when this shell exits -> lock released, no matter how the shell dies
-        '''
+    RWLock(info, 'lock_abort_test_post', 'WRITE', 'postStage', {
+        echo "Got the lock, sleeping for 10 sec"
+        sh "sleep 100"
+        echo "Woke up, leaving lock"
+	})
     }
 }

@@ -48,10 +48,7 @@ def do_unlock_one(Map info, String lockname_info)
     if (jnaflock.CLibrary.INSTANCE.close(info[lockname_info]['fd']) == -1) {
 	println("RWLock: close failed for ${info[lockname_info]['name']} in stage ${info[lockname_info]['stage']} on fd ${info[lockname_info]['fd']}")
 	return -1
-    }
-
-	def lockState = run.getAction(LockStateAction)
-	lockstate.removeLock(lockname_info)
+	}
 
     println("RWLock: on ${info[lockname_info]['name']} in stage ${info[lockname_info]['stage']}, fd ${info[lockname_info]['fd']} released")
     log_lock('UNLOCKED', info[lockname_info]['mode'], info[lockname_info]['name'], info[lockname_info]['stage'])
@@ -221,6 +218,7 @@ def call(Map info, String lockname, String mode, String stagename, Closure thing
     // Tidy up
     node('built-in') {
 	do_unlock_one(info, lockname_info)
+	lockstate.removeLock(lockname_info)
 	info.remove(lockname_info)
     }
     if (e != null) {

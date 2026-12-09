@@ -50,6 +50,12 @@ def do_unlock_one(Map info, String lockname_info)
 	return -1
 	}
 
+	println("Accessing lockstate")
+
+	def lockState = run.getAction(LockStateAction)
+
+	lockState.removeLock(lockname_info)
+
     println("RWLock: on ${info[lockname_info]['name']} in stage ${info[lockname_info]['stage']}, fd ${info[lockname_info]['fd']} released")
     log_lock('UNLOCKED', info[lockname_info]['mode'], info[lockname_info]['name'], info[lockname_info]['stage'])
 }
@@ -215,10 +221,11 @@ def call(Map info, String lockname, String mode, String stagename, Closure thing
 	e = exp
     }
 
+
     // Tidy up
     node('built-in') {
 	do_unlock_one(info, lockname_info)
-	lockstate.removeLock(lockname_info)
+
 	info.remove(lockname_info)
     }
     if (e != null) {

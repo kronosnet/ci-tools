@@ -15,7 +15,7 @@ class jnaflock {
     }
 }
 
-class LockStateAction extends Action implements Serializable {
+class LockStateAction extends InvisibleAction implements Serializable {
     // Map: fd number -> lock metadata
     private final Map<String, Map<String, Object>> activeLocks = [:].asSynchronized()
 

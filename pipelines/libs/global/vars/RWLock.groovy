@@ -2,6 +2,7 @@
 import com.sun.jna.Library;
 import com.sun.jna.Native;
 import com.sun.jna.Platform;
+import hudson.model.InvisibleAction;
 
 class jnaflock {
     // com.sun.jna.Library need to be named explicity for some reason.
@@ -11,6 +12,29 @@ class jnaflock {
 	int creat(String file, int mode);
 	int flock(int fd, int mode);
 	int close(int fd);
+    }
+}
+
+class LockStateAction extends InvisibleAction implements Serializable {
+    // Map: fd number -> lock metadata
+    private final Map<Integer, Map<String, Object>> activeLocks = [:].asSynchronized()
+
+    void addLock(String lockname_info, int fd, String name, String mode, String stage) {
+        activeLocks[lockname_info] = [
+            fd: fd,
+          	name: name,
+            mode: mode,
+            stage: stage,
+            acquiredAt: System.currentTimeMillis()
+        ]
+    }
+
+    void removeLock(String lockname_info) {
+        activeLocks.remove(lockname_info)
+    }
+
+    Map<Integer, Map<String, Object>> getActiveLocks() {
+        return activeLocks
     }
 }
 
@@ -25,6 +49,10 @@ def do_unlock_one(Map info, String lockname_info)
 	println("RWLock: close failed for ${info[lockname_info]['name']} in stage ${info[lockname_info]['stage']} on fd ${info[lockname_info]['fd']}")
 	return -1
     }
+
+	def lockState = run.getAction(LockStateAction)
+	lockstate.removeLock(lockname_info)
+
     println("RWLock: on ${info[lockname_info]['name']} in stage ${info[lockname_info]['stage']}, fd ${info[lockname_info]['fd']} released")
     log_lock('UNLOCKED', info[lockname_info]['mode'], info[lockname_info]['name'], info[lockname_info]['stage'])
 }
@@ -161,6 +189,15 @@ def call(Map info, String lockname, String mode, String stagename, Closure thing
 	info[lockname_info]['name'] = lockname
 	info[lockname_info]['stage'] = stagename
 	info[lockname_info]['mode'] = mode
+
+	def run = currentBuild.rawBuild  // WorkflowRun object
+    def lockState = run.getAction(LockStateAction)
+    if (!lockState) {
+        lockState = new LockStateAction()
+        run.addAction(lockState)
+    }
+    lockState.addLock(lockname_info, lockfd, lockname, mode, stagename)
+
 	println("RWLock: ${lockname} in stage ${stagename} locked for ${mode}")
 	log_lock('LOCKED', mode, lockname, stagename)
 	if (thingtorun == null) {

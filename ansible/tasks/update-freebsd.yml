@@ -1,0 +1,111 @@
+---
+- name: Update stable FreeBSD 14 release
+  when: "'freebsd-14' in inventory_hostname"
+  block:
+    - name: Fetch freebsd-update patches
+      ansible.builtin.command: freebsd-update --not-running-from-cron fetch
+      changed_when: false
+      failed_when: false
+
+    - name: Install freebsd-update patches
+      ansible.builtin.command: freebsd-update --not-running-from-cron install
+      changed_when: false
+      failed_when: false
+
+- name: Upgrade all packages
+  community.general.pkgng:
+    name: "*"
+    state: latest
+
+- name: Install required packages
+  community.general.pkgng:
+    name: "{{ required_packages }}"
+    state: present
+
+- name: Install optional packages
+  community.general.pkgng:
+    name: "{{ item }}"
+    state: present
+  loop: "{{ optional_packages }}"
+  failed_when: false
+
+- name: Install Rust bindings (conditional)
+  when: lookup('ansible.builtin.env', 'RUSTBINDINGS') == 'yes'
+  community.general.pkgng:
+    name: "{{ rust_bindings }}"
+    state: present
+
+- name: Remove unused packages
+  ansible.builtin.command: pkg autoremove -y
+  changed_when: false
+
+- name: Clean package cache
+  ansible.builtin.command: pkg clean -a -y
+  changed_when: false
+
+- name: Find cached freebsd-update files
+  ansible.builtin.find:
+    paths: /var/db/freebsd-update/files
+    patterns: "*.gz"
+  register: freebsd_update_gz_files
+  failed_when: false
+
+- name: Remove cached freebsd-update files
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: absent
+  loop: "{{ freebsd_update_gz_files.files | default([]) }}"
+
+- name: Upgrade FreeBSD devel
+  when: "'freebsd-devel' in inventory_hostname"
+  block:
+    - name: Check pre-upgrade status
+      ansible.builtin.stat:
+        path: /root/.pre_upgrade_done
+      register: preupgrade
+
+    - name: Install kernel and world from pre-built source
+      when: preupgrade.stat.exists
+      block:
+        - name: Install kernel
+          ansible.builtin.command:
+            cmd: make -j {{ ansible_processor_vcpus }} installkernel KERNCONF=GENERIC-NODEBUG
+            chdir: /usr/src
+          changed_when: true
+
+        - name: Reboot after kernel install
+          ansible.builtin.reboot:
+            reboot_timeout: 300
+            post_reboot_delay: 60
+
+        - name: Update config files
+          ansible.builtin.command: etcupdate
+          changed_when: true
+          failed_when: false
+
+        - name: Install userland
+          ansible.builtin.command:
+            cmd: make -j {{ ansible_processor_vcpus }} installworld
+            chdir: /usr/src
+          changed_when: true
+
+        - name: Reboot after userland install
+          ansible.builtin.reboot:
+            reboot_timeout: 300
+            post_reboot_delay: 60
+
+        - name: Clean old files
+          ansible.builtin.command:
+            cmd: make -j {{ ansible_processor_vcpus }} BATCH_DELETE_OLD_FILES=yes delete-old delete-old-libs
+            chdir: /usr/src
+          changed_when: true
+
+        - name: Reboot after config updates and old files removal
+          ansible.builtin.reboot:
+            reboot_timeout: 300
+            post_reboot_delay: 60
+
+        - name: Clear pre-upgrade status
+          ansible.builtin.file:
+            path: /root/.pre_upgrade_done
+            state: absent

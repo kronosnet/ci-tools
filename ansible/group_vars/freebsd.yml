@@ -1,0 +1,82 @@
+---
+# For FreeBSD the python interpreter and package prefix are derived from the PYTHON environment
+# variable, which Jenkins injects per-node via getNodeProperties.groovy / updateOSNode.groovy.
+# We want to keep Jenkins as the `source of truth` so we are not being explicit/declerative.
+#
+# It is not uncommon for different FreeBSD releases to ship different default Python versions.
+# It is purely coincidental that all FreeBSD nodes at the moment (14, 15, devel) share 3.12.
+#
+# The defaults below apply when running ansible-playbook manually without PYTHON set. That said,
+# the generate-inventory script is intelligent enough to add ansible_python_interpreter to a host
+# if needed.
+ansible_python_interpreter: "{{ lookup('env', 'PYTHON') | default('/usr/local/bin/python3.12', true) }}"
+
+# python_pkg_prefix correct values are py312/py313/py314/etc.
+python_pkg_prefix: >-
+  {{ 'py' + (ansible_python_interpreter | basename
+  | regex_replace('^python', '') | regex_replace('\.', '')) }}
+
+required_packages:
+  - asciidoc
+  - autoconf
+  - automake
+  - autotools
+  - bison
+  - byacc
+  - bzip2
+  - check
+  - cmocka
+  - curl
+  - dbus
+  - docbook-xsl
+  - doxygen
+  - libuuid
+  - flex
+  - flock
+  - gettext
+  - gettext-tools
+  - git
+  - gcc
+  - getopt
+  - glib
+  - gmake
+  - gnutls
+  - groff
+  - gsnmp
+  - help2man
+  - jq
+  - libgcrypt
+  - libltdl
+  - liblz4
+  - libqb
+  - libxml2
+  - libxslt
+  - lzma
+  - lzo2
+  - ncurses
+  - nss
+  - openipmi
+  - p5-Locale-gettext
+  - pkgconf
+  - "{{ python_pkg_prefix }}-boto3"
+  - "{{ python_pkg_prefix }}-google-api-python-client"
+  - "{{ python_pkg_prefix }}-keystoneauth1"
+  - "{{ python_pkg_prefix }}-pexpect"
+  - "{{ python_pkg_prefix }}-psutil"
+  - "{{ python_pkg_prefix }}-pycurl"
+  - "{{ python_pkg_prefix }}-python-keystoneclient"
+  - "{{ python_pkg_prefix }}-python-novaclient"
+  - "{{ python_pkg_prefix }}-requests"
+  - "{{ python_pkg_prefix }}-suds"
+  - rsync
+  - wireshark-nox11
+  - zstd
+
+optional_packages:
+  - net-snmp
+
+rust_bindings:
+  - rust
+  - rust-bindgen-cli
+
+haclient_user_shell: "/nonexistent"

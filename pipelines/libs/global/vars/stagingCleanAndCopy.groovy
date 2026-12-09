@@ -146,7 +146,7 @@ def call(Map info)
 
     RWLock(info, 'lock_abort_test_post', 'WRITE', 'postStage', {
         echo "Got the lock, sleeping for 10 sec"
-        sh "sleep 100"
+        sh "sleep 20"
         echo "Woke up, leaving lock"
 	})
     }

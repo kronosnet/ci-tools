@@ -1,5 +1,5 @@
 // Returns the Credentials UUID for getCollaborators()
 def call()
 {
-    return '93a393a1-7fe9-45ae-ade0-5a533c87d8d9'
+    return 'b4af7829-62e1-4554-a94a-d8abf5f91eb5'
 }

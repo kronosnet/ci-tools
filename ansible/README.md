@@ -16,6 +16,7 @@ library/                 # if any custom modules, put them here (optional)
 module_utils/            # if any custom module_utils to support modules, put them here (optional)
 filter_plugins/          # if any custom filter plugins, put them here (optional)
 
+scripts/                 # various helper scripts
 requirements.yml         # required collections
 site.yml                 # main playbook
 bootstrap.yml            # playbook for bootstrapping the servers
@@ -27,8 +28,9 @@ templates/               # jinja template files used in playbooks. Use ansible_o
 
 ## Examples
 
-__Please note that we do not ship an inventory, as one is generated dynamically by the Jenkins pipelines.__
+__Please note that we do not ship an inventory, as one is generated dynamically by the Jenkins pipelines. Use `scripts/generate-inventory` to generate one locally.__
 
 * Install required collections with `ansible-galaxy collection install -r requirements.yml`
-* Run all playbooks: `ansible-playbook -i my-manual-inventory site.yml`
-* Run the `update.yml` playbook on a specific server: `ansible-playbook update.yml -i my-manual-inventory --limit alpine-x86-64`
+* Generate an inventory locally: `scripts/generate-inventory > hosts`
+* Run all playbooks: `ansible-playbook -i hosts site.yml`
+* Run the `update.yml` playbook on a specific server: `ansible-playbook update.yml -i hosts --limit alpine-x86-64`

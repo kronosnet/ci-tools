@@ -1,1 +1,8 @@
 bootstrap.yml name[missing]  # File is a WIP
+tasks/pre-update-redhat.yml no-handler
+
+# Every rule below is because of the temporary hack until
+# we move the Jenkins controller to EL10
+tasks/update-redhat.yml command-instead-of-module
+tasks/update-redhat.yml command-instead-of-shell
+tasks/update-redhat.yml yaml[line-length]

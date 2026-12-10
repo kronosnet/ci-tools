@@ -44,7 +44,7 @@ pipeline {
 
             RWLock(info, 'lock_abort_test', 'WRITE', 'mainStage', {
                 echo "Got the lock, sleeping for 10 sec"
-                sh "sleep 10"
+                sh "sleep 50"
                 echo "Woke up, leaving lock"
 		    })
 

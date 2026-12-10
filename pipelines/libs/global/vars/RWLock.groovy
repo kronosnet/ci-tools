@@ -128,6 +128,12 @@ def call(Map info, String lockname, String mode, String stagename, Closure thing
     def lockdir = "${JENKINS_HOME}/locks"
     def lockmode = 0
     def lockname_info = "lockfd_${stagename}_${lockname}".replace('-','_')
+	def run = currentBuild.rawBuild  // WorkflowRun object
+    def lockState = run.getAction(LockStateAction)
+    if (!lockState) {
+        lockState = new LockStateAction()
+        run.addAction(lockState)
+    }
 
     if (mode == 'READ') {
 	lockmode = 1 // LOCK_SH
@@ -164,6 +170,7 @@ def call(Map info, String lockname, String mode, String stagename, Closure thing
 	    return -1
 	}
 	println("RWLock: FD for lock ${lockname} in stage ${stagename} is ${lockfd}")
+	lockState.addLock(lockname_info, lockfd, lockname, mode, stagename)
 
 	def wait_time = 0
 	def waiting = true
@@ -192,14 +199,6 @@ def call(Map info, String lockname, String mode, String stagename, Closure thing
 	info[lockname_info]['name'] = lockname
 	info[lockname_info]['stage'] = stagename
 	info[lockname_info]['mode'] = mode
-
-	def run = currentBuild.rawBuild  // WorkflowRun object
-    def lockState = run.getAction(LockStateAction)
-    if (!lockState) {
-        lockState = new LockStateAction()
-        run.addAction(lockState)
-    }
-    lockState.addLock(lockname_info, lockfd, lockname, mode, stagename)
 
 	println("RWLock: ${lockname} in stage ${stagename} locked for ${mode}")
 	log_lock('LOCKED', mode, lockname, stagename)

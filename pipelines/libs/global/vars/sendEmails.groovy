@@ -106,13 +106,13 @@ def call(Map info)
 	    }
 	}
     }
-    email_addrs += 'commits@lists.kronosnet.org'
+    email_addrs += 'commits'
     println("Sending email to ${email_addrs}")
 
     // Projects can override the email Reply-To header too
     def email_replyto = getEmailReplyTo()
     if (email_replyto == '') {
-	email_replyto = 'devel@lists.kronosnet.org' // default
+	email_replyto = 'deve' // default
     }
     println("reply-to: ${email_replyto}")
 

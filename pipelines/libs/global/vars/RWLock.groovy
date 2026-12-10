@@ -164,6 +164,13 @@ def call(Map info, String lockname, String mode, String stagename, Closure thing
 	    return -1
 	}
 	println("RWLock: FD for lock ${lockname} in stage ${stagename} is ${lockfd}")
+	def run = currentBuild.rawBuild  // WorkflowRun object
+    def lockState = run.getAction(LockStateAction)
+    if (!lockState) {
+        lockState = new LockStateAction()
+        run.addAction(lockState)
+    }
+    lockState.addLock(lockname_info, lockfd, lockname, mode, stagename)
 
 	def wait_time = 0
 	def waiting = true
@@ -193,13 +200,7 @@ def call(Map info, String lockname, String mode, String stagename, Closure thing
 	info[lockname_info]['stage'] = stagename
 	info[lockname_info]['mode'] = mode
 
-	def run = currentBuild.rawBuild  // WorkflowRun object
-    def lockState = run.getAction(LockStateAction)
-    if (!lockState) {
-        lockState = new LockStateAction()
-        run.addAction(lockState)
-    }
-    lockState.addLock(lockname_info, lockfd, lockname, mode, stagename)
+
 
 	println("RWLock: ${lockname} in stage ${stagename} locked for ${mode}")
 	log_lock('LOCKED', mode, lockname, stagename)

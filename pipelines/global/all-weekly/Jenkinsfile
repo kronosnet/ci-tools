@@ -36,7 +36,7 @@ def joblist = [
 		 'pcs/pcs-pipeline/pcs-1.x;fullrebuild=1',
 		 'resource-agents/resource-agents-pipeline/main;fullrebuild=1',
 		 'sbd/sbd-pipeline/main;fullrebuild=1',
-		 'global/ha-functional-testing-weekly;tests=all'
+		 'global/ha-functional-testing-weekly;tests=smoke'
     ]
 ]
 

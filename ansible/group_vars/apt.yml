@@ -118,3 +118,5 @@ optional_packages:
   - ruby-rack-session
   - ruby-rackup
   - valgrind
+
+haclient_user_shell: /usr/sbin/nologin

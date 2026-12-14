@@ -31,7 +31,7 @@ The infrastructure consists of:
 │       ├── pacemaker/
 │       └── ...
 ├── anvil-config-templates/           # Config files for Anvil bare-metal testing
-├── bsd-update/                       # FreeBSD update scripts
+├── ansible/                          # Ansible playbooks for OS management
 ├── flock                             # Python flock wrapper for macOS/Solaris compatibility
 └── start_node.in                     # Template for node startup scripts
 ```
@@ -387,10 +387,12 @@ Node labels used by `getNodes()`:
 Each Jenkins node can have custom environment variables defined in `pipelines/libs/global/vars/getNodeProperties.groovy`:
 
 **Platform-specific settings:**
-- **FreeBSD**: `MAKE=gmake`, `PYTHON=/usr/local/bin/python3.11`, `RUSTBINDINGS=yes`
+- **FreeBSD**: `MAKE=gmake`, `PYTHON=/usr/local/bin/python3.12`, `RUSTBINDINGS=yes`
 - **Alpine**: `RUSTBINDINGS=yes`
 - **Fedora/RHEL derivatives**: Various `RUSTBINDINGS` settings
 - **Cross-compilation**: `EXTRA_ARCH=armhf` for Debian unstable cross-builds
+
+The `ansible/group_vars/freebsd.yml` file reads `PYTHON` via `lookup('env', 'PYTHON')` to derive `ansible_python_interpreter`.
 
 **Special test nodes:**
 - Nodes with `-ci-test-` in their name are used for testing CI infrastructure changes
@@ -446,44 +448,34 @@ Other projects will skip these nodes even if they match the label.
 
 Locks prevent corruption when multiple builds try to update repositories simultaneously.
 
-## Node Update Mechanisms
+## Node Update Mechanism
 
-### ci-update-* Scripts
-
-Each OS family has dedicated update scripts:
-
-**`ci-update-yum` (RHEL/CentOS/Fedora):**
-- Installs EPEL repositories for older RHEL versions
-- Enables specific module streams (e.g., `ruby:3.1` on RHEL 9)
-- Defines required/optional packages via `required_pkg()` and `optional_pkg()`
-- Uses `--nobest` on newer platforms to handle dependency conflicts
-
-**`ci-update-apt` (Debian/Ubuntu):**
-- Manages apt repositories and sources
-- Handles Debian experimental/testing/unstable specifics
-
-**`ci-update-freebsd`:**
-- Uses `pkg` for FreeBSD package management
-
-**`ci-update-common`:**
-- Sourced by all update scripts
-- Provides common package installation logic
-
-### BSD Update (Ansible)
-
-The `bsd-update/` directory contains Ansible playbooks for FreeBSD nodes:
+All CI node OS management is handled by Ansible playbooks in the `ansible/` directory:
 
 ```
-bsd-update/
-├── ansible.cfg           # Ansible configuration
-├── ansible-inventory     # Inventory of FreeBSD nodes
-├── group_vars/           # Group variables
-├── roles/                # Ansible roles for updates
-├── run-update            # Wrapper script
-└── site.yml              # Main playbook
+ansible/
+├── site.yml              # Main playbook - calls all other playbooks
+├── update.yml            # Update playbook
+├── group_vars/           # Per-OS-family variables (redhat, apt, freebsd, etc.)
+├── host_vars/            # Per-host variable overrides
+├── tasks/                # Distro-specific task files
+│   ├── update-freebsd.yml
+│   ├── update-freebsd-devel.yml
+│   ├── update-redhat.yml
+│   ├── update-debian.yml
+│   ├── update-alpine.yml
+│   ├── update-solaris.yml
+│   ├── pre-update-common.yml
+│   ├── post-update-common.yml
+│   └── ...
+├── templates/            # Configuration file and script templates
+├── scripts/              # Helper scripts
+└── requirements.yml      # Ansible Galaxy role dependencies
 ```
 
-Used for orchestrated updates across all FreeBSD CI nodes, managing pkg updates and system configurations.
+`update.yml` auto-selects the correct distro task file based on `ansible_os_family`. It runs pre-update tasks, the distro update, an optional reboot (controlled by the `reboot_after_update` host variable set by `updateOSNode`), and post-update tasks.
+
+The old `bsd-update/` directory and all `ci-update-*` shell scripts have been removed in favour of this unified Ansible approach.
 
 ## Global Utility Functions
 

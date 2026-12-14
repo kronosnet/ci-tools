@@ -40,6 +40,7 @@ def call(String node)
     node_env['fedora-rawhide-power9-ppc64le'] = ['RUSTBINDINGS=yes']
     node_env['fedora-rawhide-s390x'] = ['RUSTBINDINGS=yes']
     node_env['fedora-rawhide-x86-64'] = ['RUSTBINDINGS=yes']
+    // ansible/group_vars/freebsd.yml uses lookup('env', 'PYTHON') to derive ansible_python_interpreter.
     node_env['freebsd-14-x86-64'] = ['RUSTBINDINGS=yes', 'MAKE=gmake', 'PYTHON=/usr/local/bin/python3.12']
     node_env['freebsd-15-x86-64'] = ['RUSTBINDINGS=yes', 'MAKE=gmake', 'PYTHON=/usr/local/bin/python3.12']
     node_env['freebsd-devel-x86-64'] = ['RUSTBINDINGS=yes', 'MAKE=gmake', 'PYTHON=/usr/local/bin/python3.12']

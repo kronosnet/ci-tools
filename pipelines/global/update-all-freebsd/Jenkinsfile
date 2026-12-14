@@ -13,13 +13,9 @@ def buildFullRunMap(Map info)
 
     for (def n in nodeList) {
 	def node = n
-	def realnode = n
-	// add exception for freebsd devel that needs to run on built-in node via ansible
-	if (node == 'freebsd-devel-x86-64') {
-	    node = 'built-in'
-	}
+	// Once transition is done, we can stop passing 'built-in' completely here
 	collectBuildEnv[node] = {
-	    updateOSNode(node, info, realnode)
+	    updateOSNode('built-in', info, node)
 	}
     }
 

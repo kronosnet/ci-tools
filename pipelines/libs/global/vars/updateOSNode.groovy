@@ -54,15 +54,7 @@ def update_node(String agentName, Map info, String realNode)
 		def localinfo = getNodeProperties(agentName)
 		def exports = getShellVariables(localinfo)
 
-		// special case freebsd devel that needs ansible from built-in node
-		if (agentName == 'built-in' && info['packager'] == 'freebsd') {
-			localinfo = getNodeProperties(realNode)
-			exports = getShellVariables(localinfo)
-		    sh """
-		     cd $HOME/ci-tools/bsd-update
-		     ${exports} ./run-update -d
-		    """
-		} else if (info['packager'] in ['apk', 'apt', 'openindiana', 'yum']) {
+		if (info['packager'] in ['apk', 'apt', 'freebsd', 'openindiana', 'yum']) {
 			localinfo = getNodeProperties(realNode)
 			exports = getShellVariables(localinfo)
 			def cithome = setupCITHOME()

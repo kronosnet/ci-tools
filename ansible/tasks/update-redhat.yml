@@ -214,4 +214,4 @@
         regenerate: never
         owner: kubesan
         group: kubesan
-        mode: '0644'
+        mode: '0600'

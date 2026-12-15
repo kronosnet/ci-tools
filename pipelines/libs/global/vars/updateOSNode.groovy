@@ -66,7 +66,7 @@ def update_node(String realNode, Map info)
 		sh """
 		 cat ${inventoryPath}
 		 cd ${cithome}/ansible/
-		 ${exports} ansible-playbook -v update.yml -i ${inventoryPath} --limit ${realNode}
+		 ${exports} ansible-playbook -v update.yml -i ${inventoryPath} --limit ${realNode} --check --diff
 		"""
 
 	    })

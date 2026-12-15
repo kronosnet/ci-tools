@@ -2,8 +2,6 @@
 //
 // This needs to be in the global lib so it can be run from
 // a parallel Map
-// realNode might not match agentName if the node is updated using ansible
-//    on built-in, but we still need to know it
 
 // Determine CITHOME based on CITBRANCH
 // For non-main branches, checkout ci-tools to workspace
@@ -39,53 +37,44 @@ def setupCITHOME() {
     return cithome
 }
 
-def update_node(String agentName, Map info, String realNode)
+def update_node(String realNode, Map info)
 {
     println("Running updateOSNode on ${realNode}")
 
-    node("${agentName}") {
+    node('built-in') {
 	cleanWs(disableDeferredWipeout: true, deleteDirs: true)
-	mark_node_offline(realNode, agentName)
+	mark_node_offline(realNode)
 
 	try {
 	    runWithArtifacts(info, "update_${realNode}.log", {
 		info['stages_run']++;
 
-		def localinfo = getNodeProperties(agentName)
+		def localinfo = getNodeProperties(realNode)
 		def exports = getShellVariables(localinfo)
+		def cithome = setupCITHOME()
 
-		if (info['packager'] in ['apk', 'apt', 'freebsd', 'openindiana', 'yum']) {
-			localinfo = getNodeProperties(realNode)
-			exports = getShellVariables(localinfo)
-			def cithome = setupCITHOME()
-
-			// Generate dynamic inventory
-			def norebootNodes = getLabelledNodes('noreboot')
-			def inventoryLine = realNode
-			if (realNode in norebootNodes) {
-				inventoryLine += " reboot_after_update=false"
-			}
-			def inventoryContent = "[${info['packager']}]\n${inventoryLine}\n"
-			def inventoryPath = "${env.WORKSPACE}/ansible-inventory-${info['packager']}-${env.BUILD_ID}.ini"
-			writeFile file: inventoryPath, text: inventoryContent
-
-		    sh """
-		     cat ${inventoryPath}
-		     cd ${cithome}/ansible/
-		     ${exports} ansible-playbook -v update.yml -i ${inventoryPath} --limit ${realNode}
-		    """
-		} else {
-		    sh """
-		     ${exports} $HOME/ci-tools/ci-wrap ci-update-${info['packager']}
-		    """
+		// Generate dynamic inventory
+		def norebootNodes = getLabelledNodes('noreboot')
+		def inventoryLine = realNode
+		if (realNode in norebootNodes) {
+			inventoryLine += " reboot_after_update=false"
 		}
+		def inventoryContent = "[${info['packager']}]\n${inventoryLine}\n"
+		def inventoryPath = "${env.WORKSPACE}/ansible-inventory-${info['packager']}-${env.BUILD_ID}.ini"
+		writeFile file: inventoryPath, text: inventoryContent
+
+		sh """
+		 cat ${inventoryPath}
+		 cd ${cithome}/ansible/
+		 ${exports} ansible-playbook -v update.yml -i ${inventoryPath} --limit ${realNode}
+		"""
 
 	    })
 	}
 	// Catch any exceptions and record them
 	catch (e) {
 	    info['stages_fail'] += 1
-	    info['stages_fail_nodes'] += "${agentName} "
+	    info['stages_fail_nodes'] += "${realNode} "
 	    catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
 		shNoTrace("exit 1", "Marking this stage as a failure")
 	    }
@@ -95,18 +84,12 @@ def update_node(String agentName, Map info, String realNode)
     reconnect_node(realNode)
 }
 
-// Polymorph it until everything is on ansible
-def call(String agentName, Map info)
+def call(String realNode, Map info)
 {
-    update_node(agentName, info, agentName)
+    update_node(realNode, info)
 }
 
-def call(String agentName, Map info, String realNode)
-{
-    update_node(agentName, info, realNode)
-}
-
-def mark_node_offline(String nodeName, String agentName)
+def mark_node_offline(String nodeName)
 {
     for (aSlave in hudson.model.Hudson.instance.slaves) {
 	def computer = aSlave.getComputer();
@@ -117,8 +100,7 @@ def mark_node_offline(String nodeName, String agentName)
 	    println("Waiting for node ${nodeName} to be offline")
 	    computer.waitUntilOffline()
 	    println("${nodeName} is now offline")
-	    def workers = (nodeName == agentName) ? 1 : 0
-	    while (computer.countBusy() != workers) {
+	    while (computer.countBusy() != 0) {
 		println("Waiting 300 seconds for node ${nodeName} to be idle")
 		sleep(300)
 	    }

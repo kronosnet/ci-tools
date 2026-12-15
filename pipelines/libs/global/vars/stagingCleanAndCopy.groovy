@@ -141,23 +141,24 @@ def call(Map info)
 
 	// 'project' needs to be the actual top-level project name, not what's in info['project']
 	def project = env.JOB_NAME.split('/')[0]
-	RWLock(info, "log_archive", "WRITE", "projectFinishUp",
+	RWLock(info, "log_archive_test", "WRITE", "projectFinishUp",
 	       {
-		// Copy the jobs from this job
-		def (job_staging_dir, job_jenkins_dir, recurse) = copy_our_logs(info, staging_dir)
+            sh 'sleep 60'
+		// // Copy the jobs from this job
+		// def (job_staging_dir, job_jenkins_dir, recurse) = copy_our_logs(info, staging_dir)
 
-		// Remove empty dirs
-		clean_dirs(project, staging_dir)
+		// // Remove empty dirs
+		// clean_dirs(project, staging_dir)
 
-		// Remove job & build logs that have been removed from jenkins
-		def jenkins_jobs = get_all_jobs_for_project(project)
-		if (recurse) {
-		    recurse_branches(staging_dir, job_staging_dir, jenkins_jobs)
-		} else
-		    remove_old_job_logs(staging_dir, job_staging_dir, jenkins_jobs)
+		// // Remove job & build logs that have been removed from jenkins
+		// def jenkins_jobs = get_all_jobs_for_project(project)
+		// if (recurse) {
+		//     recurse_branches(staging_dir, job_staging_dir, jenkins_jobs)
+		// } else
+		//     remove_old_job_logs(staging_dir, job_staging_dir, jenkins_jobs)
 
-		// Copy to ci.kronosnet.org
-		rsync_to_external(staging_dir)
+		// // Copy to ci.kronosnet.org
+		// rsync_to_external(staging_dir)
 	    })
     }
 }

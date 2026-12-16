@@ -9,6 +9,7 @@
 # Jenkins, without needing to maintain a separate inventory file alongside getNodes.groovy.
 #
 # You can override the getNodes.groovy file with the GET_NODES_GROOVY environment variable.
+# You can override the getNodeProperties.groovy file with the GET_NODE_PROPERTIES_GROOVY environment variable.
 #
 
 import os
@@ -17,12 +18,32 @@ from pathlib import Path
 
 PACKAGERS = ["apk", "apt", "freebsd", "openindiana", "yum"]
 LABELS_RE = re.compile(r"    labels\['([^']+)'\]\s*=\s*\[([^\]]+)\]")
+PROPERTIES_RE = re.compile(r"    node_env\['([^']+)'\]\s*=\s*\[([^\]]*)\]")
+PYTHON_VALUE_RE = re.compile(r"(?:^|,)\s*'PYTHON=([^']+)'")
 DEFAULT_GET_NODES_GROOVY = (
     Path(__file__).resolve().parents[2] / "pipelines/libs/global/vars/getNodes.groovy"
 )
+DEFAULT_GET_NODE_PROPERTIES_GROOVY = (
+    Path(__file__).resolve().parents[2] / "pipelines/libs/global/vars/getNodeProperties.groovy"
+)
 
 
-def parse_getNodes(path):
+def parse_getNodePythonInterpreter(path):
+    python_interpreters = {}
+    with open(path, 'r') as f:
+        for line in f:
+            m = PROPERTIES_RE.match(line)
+            if not m:
+                continue
+            node_name = m.group(1)
+            props_str = m.group(2)
+            p = PYTHON_VALUE_RE.search(props_str)
+            if p:
+                python_interpreters[node_name] = p.group(1)
+    return python_interpreters
+
+
+def parse_getNodes(path, python_interpreters):
     nodes = {p: [] for p in PACKAGERS}
     with open(path, 'r') as f:
         for line in f:
@@ -37,14 +58,18 @@ def parse_getNodes(path):
             entry = node_name
             if "noreboot" in node_labels:
                 entry += " reboot_after_update=false"
+            if node_name in python_interpreters:
+                entry += f" ansible_python_interpreter={python_interpreters[node_name]}"
             nodes[packager].append(entry)
     return nodes
 
 
 if __name__ == "__main__":
     getNodesFile = Path(os.getenv("GET_NODES_GROOVY", DEFAULT_GET_NODES_GROOVY))
+    getNodePropertiesFile = Path(os.getenv("GET_NODE_PROPERTIES_GROOVY", DEFAULT_GET_NODE_PROPERTIES_GROOVY))
 
-    nodes = parse_getNodes(getNodesFile)
+    python_interpreters = parse_getNodePythonInterpreter(getNodePropertiesFile)
+    nodes = parse_getNodes(getNodesFile, python_interpreters)
     for group, hosts in nodes.items():
         print(f"[{group}]")
         for host in hosts:

@@ -59,6 +59,11 @@
 - name: Upgrade FreeBSD devel
   when: "'freebsd-devel' in inventory_hostname"
   block:
+    # Building the latest FreeBSD kernel and userland takes ~45 minutes, which is too
+    # long to block a full node update. The build step is therefore handled by the
+    # separate update-freebsd-devel pipeline. When it completes, that pipeline creates
+    # /root/.pre_upgrade_done to signal that this playbook should install the
+    # pre-built kernel and userland.
     - name: Check pre-upgrade status
       ansible.builtin.stat:
         path: /root/.pre_upgrade_done
@@ -68,8 +73,8 @@
       when: preupgrade.stat.exists
       block:
         - name: Install kernel
-          ansible.builtin.command:
-            cmd: make -j {{ ansible_processor_vcpus }} installkernel KERNCONF=GENERIC-NODEBUG
+          ansible.builtin.shell:
+            cmd: make -j `nproc` installkernel KERNCONF=GENERIC-NODEBUG
             chdir: /usr/src
           changed_when: true
 
@@ -84,8 +89,8 @@
           failed_when: false
 
         - name: Install userland
-          ansible.builtin.command:
-            cmd: make -j {{ ansible_processor_vcpus }} installworld
+          ansible.builtin.shell:
+            cmd: make -j `nproc` installworld
             chdir: /usr/src
           changed_when: true
 
@@ -95,8 +100,8 @@
             post_reboot_delay: 60
 
         - name: Clean old files
-          ansible.builtin.command:
-            cmd: make -j {{ ansible_processor_vcpus }} BATCH_DELETE_OLD_FILES=yes delete-old delete-old-libs
+          ansible.builtin.shell:
+            cmd: make -j `nproc` BATCH_DELETE_OLD_FILES=yes delete-old delete-old-libs
             chdir: /usr/src
           changed_when: true
 
